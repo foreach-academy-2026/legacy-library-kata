@@ -275,7 +275,8 @@ public class LibraryManager {
         User user = findUser(userName);
         Book book = findBook(isbn);
         if (book == null || user == null) return false;
-        if (book.isBorrowed) {
+        boolean borrowedByThisUser = user.loans.stream().anyMatch(loan -> loan.book == book);
+        if (book.isBorrowed && !borrowedByThisUser) {
             System.out.println("Reserved: " + isbn + " by " + userName);
             return true;
         }

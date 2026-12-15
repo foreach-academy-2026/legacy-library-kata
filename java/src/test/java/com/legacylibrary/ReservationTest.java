@@ -1,12 +1,11 @@
 package com.legacylibrary;
 
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 /**
  * Étape 5 · Réserver un livre avec reserve.
@@ -36,26 +35,39 @@ class ReservationTest {
     }
 
     @Test
-    @Disabled("À écrire")
     @DisplayName("on ne peut pas réserver un livre disponible")
     void cannotReserveAnAvailableBook() {
-        // À vous de jouer !
-        fail("Test à écrire");
+        // Arrange : « Clean Code » est disponible
+
+        // Act
+        boolean reserved = manager.reserve("123-456", "Alice");
+
+        // Assert
+        assertFalse(reserved);
     }
 
     @Test
-    @Disabled("À écrire")
     @DisplayName("on ne peut pas réserver un livre inconnu")
     void cannotReserveAnUnknownBook() {
-        // À vous de jouer !
-        fail("Test à écrire");
+        // Arrange : aucun livre n'a l'ISBN 000-000
+
+        // Act
+        boolean reserved = manager.reserve("000-000", "Alice");
+
+        // Assert
+        assertFalse(reserved);
     }
 
     @Test
-    @Disabled("À écrire")
     @DisplayName("on ne peut pas réserver un livre qu'on a soi-même emprunté")
     void cannotReserveABookYouBorrowedYourself() {
-        // À vous de jouer !
-        fail("Test à écrire");
+        // Arrange : Alice emprunte « Clean Code »
+        manager.createLoan("123-456", "Alice");
+
+        // Act
+        boolean reserved = manager.reserve("123-456", "Alice");
+
+        // Assert
+        assertFalse(reserved);
     }
 }
