@@ -47,7 +47,7 @@ class LoanLimitsTest {
         testData.addBook("444");
 
         // Act & Assert
-        assertThrows(RuntimeException.class, () -> loanService.createLoan("444", "Alice"));
+        assertThrows(LoanRefusedException.class, () -> loanService.createLoan("444", "Alice"));
     }
 
     @Test
@@ -72,7 +72,7 @@ class LoanLimitsTest {
         testData.addBook("666");
 
         // Act & Assert
-        assertThrows(RuntimeException.class, () -> loanService.createLoan("666", "Bob"));
+        assertThrows(LoanRefusedException.class, () -> loanService.createLoan("666", "Bob"));
     }
 
     @Test
@@ -84,7 +84,7 @@ class LoanLimitsTest {
         testData.addBook("222");
 
         // Act & Assert
-        assertThrows(RuntimeException.class, () -> loanService.createLoan("222", "Gaston"));
+        assertThrows(LoanRefusedException.class, () -> loanService.createLoan("222", "Gaston"));
     }
 
     @Test
@@ -96,7 +96,7 @@ class LoanLimitsTest {
         testData.addBook("011");
 
         // Act & Assert
-        assertThrows(RuntimeException.class, () -> loanService.createLoan("011", "Lucie"));
+        assertThrows(LoanRefusedException.class, () -> loanService.createLoan("011", "Lucie"));
     }
 
     @Test
@@ -107,7 +107,7 @@ class LoanLimitsTest {
         Book fourthBook = testData.addBook("444");
 
         // Act
-        assertThrows(RuntimeException.class, () -> loanService.createLoan("444", "Alice"));
+        assertThrows(LoanRefusedException.class, () -> loanService.createLoan("444", "Alice"));
 
         // Assert
         assertFalse(fourthBook.isBorrowed());

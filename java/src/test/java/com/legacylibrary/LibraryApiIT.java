@@ -94,12 +94,21 @@ class LibraryApiIT {
     }
 
     @Test
-    @DisplayName("BUG ? POST /loans avec un livre inconnu répond 200 avec un corps vide")
-    void answers200WithAnEmptyBodyForAnUnknownBook() throws Exception {
+    @DisplayName("POST /loans répond 404 pour un livre inconnu")
+    void answers404WhenLoaningAnUnknownBook() throws Exception {
         mockMvc.perform(post("/loans")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"isbn\": \"000-000\", \"userName\": \"Alice\"}"))
-                .andExpect(status().isOk())
-                .andExpect(content().string(""));
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    @DisplayName("POST /loans répond 409 quand l'emprunt est refusé")
+    void answers409WhenTheLoanIsRefused() throws Exception {
+        mockMvc.perform(post("/loans")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"isbn\": \"999-888\", \"userName\": \"Alice\"}"))
+                .andExpect(status().isConflict())
+                .andExpect(content().string("E-books cannot be borrowed"));
     }
 }

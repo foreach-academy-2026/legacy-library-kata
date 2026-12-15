@@ -21,7 +21,7 @@ public class LibraryControllerTest {
         req.put("isbn", "123-456");
         req.put("userName", "Alice");
 
-        LoanResponse loan = controller.createLoan(req);
+        LoanResponse loan = controller.createLoan(req).getBody();
         Assertions.assertEquals("123-456", loan.book().isbn());
         Assertions.assertEquals("Alice", loan.user().name());
 

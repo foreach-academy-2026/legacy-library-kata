@@ -10,7 +10,7 @@ public class MaxLoansPolicy implements LoanPolicy {
     @Override
     public void checkCanBorrow(User user) {
         if (user.getLoans().size() >= maxLoans) {
-            throw new RuntimeException(user.getType() + " max " + maxLoans + " loans");
+            throw new LoanRefusedException(user.getType() + " max " + maxLoans + " loans");
         }
     }
 }

@@ -1,5 +1,6 @@
 package com.legacylibrary;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -19,9 +20,13 @@ public class LibraryController {
     }
 
     @PostMapping("/loans")
-    public LoanResponse createLoan(@RequestBody Map<String, String> request) {
+    public ResponseEntity<LoanResponse> createLoan(@RequestBody Map<String, String> request) {
         Loan loan = loanService.createLoan(request.get("isbn"), request.get("userName"));
-        return loan == null ? null : LoanResponse.from(loan);
+        // Unknown book, unknown user or book already borrowed
+        if (loan == null) {
+            return ResponseEntity.notFound().build();
+        }
+        return ResponseEntity.ok(LoanResponse.from(loan));
     }
 
     @GetMapping("/users/{name}/loans")
@@ -31,6 +36,11 @@ public class LibraryController {
             return ResponseEntity.notFound().build();
         }
         return ResponseEntity.ok(loans.stream().map(LoanResponse::from).toList());
+    }
+
+    @ExceptionHandler(LoanRefusedException.class)
+    public ResponseEntity<String> handleLoanRefused(LoanRefusedException exception) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(exception.getMessage());
     }
 
     @GetMapping("/books")

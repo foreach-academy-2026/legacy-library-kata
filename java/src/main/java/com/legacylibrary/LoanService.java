@@ -24,7 +24,7 @@ public class LoanService {
         }
 
         if (!book.isLendable()) {
-            throw new RuntimeException("Cannot borrow EBooks!");
+            throw new LoanRefusedException("E-books cannot be borrowed");
         }
         LoanPolicies.forUserType(user.getType()).checkCanBorrow(user);
 

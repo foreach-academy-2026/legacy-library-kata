@@ -119,6 +119,6 @@ class LoanTest {
         // Arrange : « Effective Java » (999-888) est un livre numérique
 
         // Act & Assert
-        assertThrows(RuntimeException.class, () -> loanService.createLoan("999-888", "Alice"));
+        assertThrows(LoanRefusedException.class, () -> loanService.createLoan("999-888", "Alice"));
     }
 }
