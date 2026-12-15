@@ -13,7 +13,9 @@ import static org.junit.jupiter.api.Assertions.assertNull;
  */
 class SearchTest {
 
-    private final LibraryManager manager = new LibraryManager();
+    private final BookService bookService = new BookService();
+    private final UserService userService = new UserService();
+    private final LoanService loanService = new LoanService(bookService, userService);
 
     @BeforeEach
     void resetDatabase() {
@@ -28,7 +30,7 @@ class SearchTest {
         // Arrange : au démarrage, « Clean Code » (ISBN 123-456) est dans la bibliothèque
 
         // Act
-        Book book = manager.findBook("123-456");
+        Book book = bookService.findBook("123-456");
 
         // Assert
         assertNotNull(book);
@@ -41,7 +43,7 @@ class SearchTest {
         // Arrange : aucun livre n'a l'ISBN 000-000
 
         // Act
-        Book book = manager.findBook("000-000");
+        Book book = bookService.findBook("000-000");
 
         // Assert
         assertNull(book);
@@ -53,7 +55,7 @@ class SearchTest {
         // Arrange : au démarrage, Alice est dans la bibliothèque
 
         // Act
-        User user = manager.findUser("Alice");
+        User user = userService.findUser("Alice");
 
         // Assert
         assertNotNull(user);
@@ -66,7 +68,7 @@ class SearchTest {
         // Arrange : personne ne s'appelle Zoé
 
         // Act
-        User user = manager.findUser("Zoé");
+        User user = userService.findUser("Zoé");
 
         // Assert
         assertNull(user);
@@ -79,7 +81,7 @@ class SearchTest {
         TestData.addBook("111");
 
         // Act
-        Book book = manager.findBook("111");
+        Book book = bookService.findBook("111");
 
         // Assert
         assertNotNull(book);

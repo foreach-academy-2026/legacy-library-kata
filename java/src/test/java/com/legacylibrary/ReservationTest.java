@@ -12,7 +12,10 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
  */
 class ReservationTest {
 
-    private final LibraryManager manager = new LibraryManager();
+    private final BookService bookService = new BookService();
+    private final UserService userService = new UserService();
+    private final LoanService loanService = new LoanService(bookService, userService);
+    private final ReservationService reservationService = new ReservationService(bookService, userService);
 
     @BeforeEach
     void resetDatabase() {
@@ -25,10 +28,10 @@ class ReservationTest {
     @DisplayName("on peut réserver un livre emprunté par quelqu'un d'autre")
     void canReserveABookBorrowedBySomeoneElse() {
         // Arrange : Bob emprunte « Clean Code »
-        manager.createLoan("123-456", "Bob");
+        loanService.createLoan("123-456", "Bob");
 
         // Act : Alice le réserve
-        boolean reserved = manager.reserve("123-456", "Alice");
+        boolean reserved = reservationService.reserve("123-456", "Alice");
 
         // Assert
         assertTrue(reserved);
@@ -40,7 +43,7 @@ class ReservationTest {
         // Arrange : « Clean Code » est disponible
 
         // Act
-        boolean reserved = manager.reserve("123-456", "Alice");
+        boolean reserved = reservationService.reserve("123-456", "Alice");
 
         // Assert
         assertFalse(reserved);
@@ -52,7 +55,7 @@ class ReservationTest {
         // Arrange : aucun livre n'a l'ISBN 000-000
 
         // Act
-        boolean reserved = manager.reserve("000-000", "Alice");
+        boolean reserved = reservationService.reserve("000-000", "Alice");
 
         // Assert
         assertFalse(reserved);
@@ -62,10 +65,10 @@ class ReservationTest {
     @DisplayName("on ne peut pas réserver un livre qu'on a soi-même emprunté")
     void cannotReserveABookYouBorrowedYourself() {
         // Arrange : Alice emprunte « Clean Code »
-        manager.createLoan("123-456", "Alice");
+        loanService.createLoan("123-456", "Alice");
 
         // Act
-        boolean reserved = manager.reserve("123-456", "Alice");
+        boolean reserved = reservationService.reserve("123-456", "Alice");
 
         // Assert
         assertFalse(reserved);

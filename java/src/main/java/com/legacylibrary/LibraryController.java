@@ -8,29 +8,24 @@ import java.util.Map;
 
 @RestController
 public class LibraryController {
-    private LibraryManager manager = new LibraryManager();
+    private final BookService bookService = new BookService();
+    private final UserService userService = new UserService();
+    private final LoanService loanService = new LoanService(bookService, userService);
 
     @PostMapping("/loans")
     public Loan createLoan(@RequestBody Map<String, String> request) {
-        return manager.createLoan(
-                request.get("isbn"),
-                request.get("userName")
-        );
+        return loanService.createLoan(request.get("isbn"), request.get("userName"));
     }
 
     @GetMapping("/users/{name}/loans")
     public ResponseEntity<List<Loan>> getUserLoans(@PathVariable String name) {
-        // Exposes internal structure and uses static state directly
-        User user = LibraryManager.users.stream()
-                .filter(u -> u.getName() != null && u.getName().equals(name))
-                .findFirst()
-                .orElse(null);
-        return user != null ? ResponseEntity.ok(user.getLoans()) : ResponseEntity.notFound().build();
+        List<Loan> loans = loanService.listLoansFor(name);
+        return loans != null ? ResponseEntity.ok(loans) : ResponseEntity.notFound().build();
     }
 
     @GetMapping("/books")
-    public List<Book> getBooks() { return LibraryManager.books; }
+    public List<Book> getBooks() { return bookService.getAllBooks(); }
 
     @GetMapping("/users")
-    public List<User> getUsers() { return LibraryManager.users; }
+    public List<User> getUsers() { return userService.getAllUsers(); }
 }

@@ -7,12 +7,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
- * Étape 1 · Échauffement : les calculs de LibraryManager.
+ * Étape 1 · Échauffement : les calculs de Calculator.
  * Des fonctions simples : on leur donne des nombres, elles renvoient un résultat.
  */
 class CalculationTest {
 
-    private final LibraryManager manager = new LibraryManager();
+    private final Calculator calculator = new Calculator();
 
     @Test
     @DisplayName("additionne deux nombres")
@@ -22,7 +22,7 @@ class CalculationTest {
         int b = 3;
 
         // Act
-        int result = manager.add(a, b);
+        int result = calculator.add(a, b);
 
         // Assert
         assertEquals(5, result);
@@ -36,7 +36,7 @@ class CalculationTest {
         int b = 3;
 
         // Act
-        int result = manager.sub(a, b);
+        int result = calculator.sub(a, b);
 
         // Assert
         assertEquals(4, result);
@@ -50,7 +50,7 @@ class CalculationTest {
         int b = 3;
 
         // Act
-        int result = manager.mul(a, b);
+        int result = calculator.mul(a, b);
 
         // Assert
         assertEquals(12, result);
@@ -64,7 +64,7 @@ class CalculationTest {
         int b = 2;
 
         // Act
-        int result = manager.div(a, b);
+        int result = calculator.div(a, b);
 
         // Assert
         assertEquals(3, result);
@@ -78,6 +78,6 @@ class CalculationTest {
         int b = 0;
 
         // Act & Assert
-        assertThrows(RuntimeException.class, () -> manager.div(a, b));
+        assertThrows(RuntimeException.class, () -> calculator.div(a, b));
     }
 }

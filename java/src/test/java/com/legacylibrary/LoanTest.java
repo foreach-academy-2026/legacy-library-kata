@@ -17,7 +17,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class LoanTest {
 
-    private final LibraryManager manager = new LibraryManager();
+    private final BookService bookService = new BookService();
+    private final UserService userService = new UserService();
+    private final LoanService loanService = new LoanService(bookService, userService);
 
     @BeforeEach
     void resetDatabase() {
@@ -32,7 +34,7 @@ class LoanTest {
         // Arrange : au démarrage, Alice est étudiante et « Clean Code » (123-456) est disponible
 
         // Act
-        Loan loan = manager.createLoan("123-456", "Alice");
+        Loan loan = loanService.createLoan("123-456", "Alice");
 
         // Assert
         assertNotNull(loan);
@@ -46,10 +48,10 @@ class LoanTest {
         // Arrange : « Clean Code » est disponible
 
         // Act
-        manager.createLoan("123-456", "Alice");
+        loanService.createLoan("123-456", "Alice");
 
         // Assert
-        assertTrue(manager.findBook("123-456").isBorrowed());
+        assertTrue(bookService.findBook("123-456").isBorrowed());
     }
 
     @Test
@@ -58,10 +60,10 @@ class LoanTest {
         // Arrange : Alice n'a aucun emprunt
 
         // Act
-        manager.createLoan("123-456", "Alice");
+        loanService.createLoan("123-456", "Alice");
 
         // Assert
-        List<Loan> loans = manager.listLoansFor("Alice");
+        List<Loan> loans = loanService.listLoansFor("Alice");
         assertEquals(1, loans.size());
         assertEquals("123-456", loans.get(0).getBook().getIsbn());
     }
@@ -72,7 +74,7 @@ class LoanTest {
         // Arrange : « Clean Code » est disponible
 
         // Act
-        Loan loan = manager.createLoan("123-456", "Alice");
+        Loan loan = loanService.createLoan("123-456", "Alice");
 
         // Assert
         assertEquals(loan.getLoanDate().plusDays(14), loan.getDueDate());
@@ -84,7 +86,7 @@ class LoanTest {
         // Arrange : aucun livre n'a l'ISBN 000-000
 
         // Act
-        Loan loan = manager.createLoan("000-000", "Alice");
+        Loan loan = loanService.createLoan("000-000", "Alice");
 
         // Assert
         assertNull(loan);
@@ -96,7 +98,7 @@ class LoanTest {
         // Arrange : personne ne s'appelle Zoé
 
         // Act
-        Loan loan = manager.createLoan("123-456", "Zoé");
+        Loan loan = loanService.createLoan("123-456", "Zoé");
 
         // Assert
         assertNull(loan);
@@ -106,10 +108,10 @@ class LoanTest {
     @DisplayName("refuse d'emprunter un livre déjà emprunté")
     void refusesABookAlreadyBorrowed() {
         // Arrange : Bob a déjà emprunté « Clean Code »
-        manager.createLoan("123-456", "Bob");
+        loanService.createLoan("123-456", "Bob");
 
         // Act
-        Loan loan = manager.createLoan("123-456", "Alice");
+        Loan loan = loanService.createLoan("123-456", "Alice");
 
         // Assert
         assertNull(loan);
@@ -121,6 +123,6 @@ class LoanTest {
         // Arrange : « Effective Java » (999-888) est un livre numérique
 
         // Act & Assert
-        assertThrows(RuntimeException.class, () -> manager.createLoan("999-888", "Alice"));
+        assertThrows(RuntimeException.class, () -> loanService.createLoan("999-888", "Alice"));
     }
 }

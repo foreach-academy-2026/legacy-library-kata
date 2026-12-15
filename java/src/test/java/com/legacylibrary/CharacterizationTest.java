@@ -4,7 +4,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -16,7 +15,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class CharacterizationTest {
 
-    private final LibraryManager manager = new LibraryManager();
+    private final BookService bookService = new BookService();
+    private final UserService userService = new UserService();
+    private final LoanService loanService = new LoanService(bookService, userService);
 
     @BeforeEach
     void resetDatabase() {
@@ -24,56 +25,10 @@ class CharacterizationTest {
     }
 
     @Test
-    @DisplayName("BUG ? doStuff laisse un invité dépasser sa limite d'un emprunt")
-    void doStuffLetsAGuestExceedTheLimit() {
-        // Arrange
-        TestData.addUser("Gaston", "GUEST");
-        TestData.addBook("111");
-        TestData.addBook("222");
-        manager.doStuff("111", "Gaston");
-
-        // Act
-        manager.doStuff("222", "Gaston");
-
-        // Assert
-        assertEquals(2, manager.listLoansFor("Gaston").size());
-    }
-
-    @Test
-    @DisplayName("BUG ? processLoan ignore les limites d'emprunt")
-    void processLoanIgnoresLoanLimits() {
-        // Arrange : Alice (étudiante) a déjà 3 emprunts
-        for (String isbn : new String[]{"111", "222", "333", "444"}) {
-            TestData.addBook(isbn);
-        }
-        manager.createLoan("111", "Alice");
-        manager.createLoan("222", "Alice");
-        manager.createLoan("333", "Alice");
-
-        // Act
-        manager.processLoan("444", "Alice");
-
-        // Assert
-        assertEquals(4, manager.listLoansFor("Alice").size());
-    }
-
-    @Test
-    @DisplayName("BUG ? processLoan prête un livre numérique")
-    void processLoanLendsAnEBook() {
-        // Arrange : « Effective Java » (999-888) est un livre numérique
-
-        // Act
-        assertDoesNotThrow(() -> manager.processLoan("999-888", "Alice"));
-
-        // Assert
-        assertTrue(manager.findBook("999-888").isBorrowed());
-    }
-
-    @Test
     @DisplayName("BUG ? Book.borrow refuse le 4e emprunt d'un étudiant mais l'enregistre quand même")
     void bookBorrowRecordsTheFourthLoanBeforeRefusingIt() {
         // Arrange
-        User alice = manager.findUser("Alice");
+        User alice = userService.findUser("Alice");
         for (String isbn : new String[]{"111", "222", "333"}) {
             TestData.addBook(isbn).borrow(alice);
         }
@@ -93,7 +48,7 @@ class CharacterizationTest {
         // Arrange : l'utilisatrice s'appelle « Alice »
 
         // Act
-        Loan loan = manager.createLoan("123-456", "alice");
+        Loan loan = loanService.createLoan("123-456", "alice");
 
         // Assert
         assertNull(loan);
