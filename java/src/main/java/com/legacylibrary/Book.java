@@ -21,11 +21,7 @@ public class Book {
         this.borrowed = true;
     }
 
-    public void borrow(User user) {
-        markAsBorrowed();
-        user.addLoan(new Loan(this, user));
-        if (user.getType() != null && user.getType().equals("STUDENT") && user.getLoans().size() > 3) {
-            throw new RuntimeException("Too many loans");
-        }
+    public boolean isLendable() {
+        return true;
     }
 }

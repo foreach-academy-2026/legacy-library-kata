@@ -18,10 +18,14 @@ public class LoanService {
             return null;
         }
 
+        if (!book.isLendable()) {
+            throw new RuntimeException("Cannot borrow EBooks!");
+        }
         LoanPolicies.forUserType(user.getType()).checkCanBorrow(user);
 
-        book.borrow(user);
-        Loan loan = user.getLoans().get(user.getLoans().size() - 1);
+        book.markAsBorrowed();
+        Loan loan = new Loan(book, user);
+        user.addLoan(loan);
         DatabaseHelper.loans.add(loan);
         System.out.println("Notify: book " + book.getTitle() + " was borrowed by " + user.getName());
         return loan;

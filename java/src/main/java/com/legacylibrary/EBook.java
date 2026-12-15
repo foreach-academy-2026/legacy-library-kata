@@ -11,7 +11,7 @@ public class EBook extends Book {
     public String getFormat() { return format; }
 
     @Override
-    public void borrow(User user) {
-        throw new RuntimeException("Cannot borrow EBooks!");
+    public boolean isLendable() {
+        return false;
     }
 }
