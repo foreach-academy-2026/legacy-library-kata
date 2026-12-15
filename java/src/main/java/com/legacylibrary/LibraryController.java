@@ -1,5 +1,6 @@
 package com.legacylibrary;
 
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -18,13 +19,13 @@ public class LibraryController {
     }
 
     @GetMapping("/users/{name}/loans")
-    public List<Loan> getUserLoans(@PathVariable String name) {
+    public ResponseEntity<List<Loan>> getUserLoans(@PathVariable String name) {
         // Exposes internal structure and uses static state directly
         User user = LibraryManager.users.stream()
                 .filter(u -> u.name != null && u.name.equals(name))
                 .findFirst()
                 .orElse(null);
-        return user != null ? user.loans : null;
+        return user != null ? ResponseEntity.ok(user.loans) : ResponseEntity.notFound().build();
     }
 
     @GetMapping("/books")

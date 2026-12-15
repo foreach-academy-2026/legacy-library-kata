@@ -28,7 +28,7 @@ public class LibraryControllerTest {
         // Weak assertion: just checks not null
         Assertions.assertNotNull(loan);
 
-        List<Loan> loans = controller.getUserLoans("Alice");
+        List<Loan> loans = controller.getUserLoans("Alice").getBody();
         Assertions.assertTrue(loans != null && loans.size() >= 1);
     }
 }
