@@ -1,13 +1,12 @@
 package com.legacylibrary;
 
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 /**
  * Étape 2 · Rechercher un livre ou un utilisateur.
@@ -37,34 +36,53 @@ class SearchTest {
     }
 
     @Test
-    @Disabled("À écrire")
     @DisplayName("ne trouve aucun livre pour un ISBN inconnu")
     void findsNoBookForAnUnknownIsbn() {
-        // À vous de jouer !
-        fail("Test à écrire");
+        // Arrange : aucun livre n'a l'ISBN 000-000
+
+        // Act
+        Book book = manager.findBook("000-000");
+
+        // Assert
+        assertNull(book);
     }
 
     @Test
-    @Disabled("À écrire")
     @DisplayName("trouve un utilisateur grâce à son nom")
     void findsAUserByName() {
-        // À vous de jouer !
-        fail("Test à écrire");
+        // Arrange : au démarrage, Alice est dans la bibliothèque
+
+        // Act
+        User user = manager.findUser("Alice");
+
+        // Assert
+        assertNotNull(user);
+        assertEquals("STUDENT", user.type);
     }
 
     @Test
-    @Disabled("À écrire")
     @DisplayName("ne trouve aucun utilisateur pour un nom inconnu")
     void findsNoUserForAnUnknownName() {
-        // À vous de jouer !
-        fail("Test à écrire");
+        // Arrange : personne ne s'appelle Zoé
+
+        // Act
+        User user = manager.findUser("Zoé");
+
+        // Assert
+        assertNull(user);
     }
 
     @Test
-    @Disabled("À écrire")
     @DisplayName("trouve un livre ajouté par le test")
     void findsABookAddedByTheTest() {
-        // À vous de jouer !
-        fail("Test à écrire");
+        // Arrange
+        TestData.addBook("111");
+
+        // Act
+        Book book = manager.findBook("111");
+
+        // Assert
+        assertNotNull(book);
+        assertEquals("111", book.isbn);
     }
 }
