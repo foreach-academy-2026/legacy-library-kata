@@ -1,12 +1,12 @@
 package com.legacylibrary;
 
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * Étape 4 · Le nombre maximum d'emprunts selon le type d'utilisateur.
@@ -40,50 +40,84 @@ class LoanLimitsTest {
     }
 
     @Test
-    @Disabled("À écrire")
     @DisplayName("un étudiant ne peut pas emprunter un 4e livre")
     void aStudentCannotBorrowAFourthBook() {
-        // À vous de jouer !
-        fail("Test à écrire");
+        // Arrange : Alice (étudiante) a déjà 3 emprunts
+        borrowNewBooks("Alice", 3);
+        TestData.addBook("444");
+
+        // Act & Assert
+        assertThrows(RuntimeException.class, () -> manager.createLoan("444", "Alice"));
     }
 
     @Test
-    @Disabled("À écrire")
     @DisplayName("un enseignant peut emprunter 5 livres")
     void aTeacherCanBorrowFiveBooks() {
-        // À vous de jouer !
-        fail("Test à écrire");
+        // Arrange : Bob (enseignant) a déjà 4 emprunts
+        borrowNewBooks("Bob", 4);
+        TestData.addBook("555");
+
+        // Act
+        manager.createLoan("555", "Bob");
+
+        // Assert
+        assertEquals(5, manager.listLoansFor("Bob").size());
     }
 
     @Test
-    @Disabled("À écrire")
     @DisplayName("un enseignant ne peut pas emprunter un 6e livre")
     void aTeacherCannotBorrowASixthBook() {
-        // À vous de jouer !
-        fail("Test à écrire");
+        // Arrange : Bob (enseignant) a déjà 5 emprunts
+        borrowNewBooks("Bob", 5);
+        TestData.addBook("666");
+
+        // Act & Assert
+        assertThrows(RuntimeException.class, () -> manager.createLoan("666", "Bob"));
     }
 
     @Test
-    @Disabled("À écrire")
     @DisplayName("un invité ne peut emprunter qu'un seul livre")
     void aGuestCanBorrowOnlyOneBook() {
-        // À vous de jouer !
-        fail("Test à écrire");
+        // Arrange : Gaston (invité) a déjà 1 emprunt
+        TestData.addUser("Gaston", "GUEST");
+        borrowNewBooks("Gaston", 1);
+        TestData.addBook("222");
+
+        // Act & Assert
+        assertThrows(RuntimeException.class, () -> manager.createLoan("222", "Gaston"));
     }
 
     @Test
-    @Disabled("À écrire")
     @DisplayName("un bibliothécaire ne peut pas emprunter un 11e livre")
     void aLibrarianCannotBorrowAnEleventhBook() {
-        // À vous de jouer !
-        fail("Test à écrire");
+        // Arrange : Lucie (bibliothécaire) a déjà 10 emprunts
+        TestData.addUser("Lucie", "LIBRARIAN");
+        borrowNewBooks("Lucie", 10);
+        TestData.addBook("011");
+
+        // Act & Assert
+        assertThrows(RuntimeException.class, () -> manager.createLoan("011", "Lucie"));
     }
 
     @Test
-    @Disabled("À écrire")
     @DisplayName("un emprunt refusé laisse le livre disponible")
     void aRefusedLoanLeavesTheBookAvailable() {
-        // À vous de jouer !
-        fail("Test à écrire");
+        // Arrange : Alice (étudiante) a déjà 3 emprunts
+        borrowNewBooks("Alice", 3);
+        Book fourthBook = TestData.addBook("444");
+
+        // Act
+        assertThrows(RuntimeException.class, () -> manager.createLoan("444", "Alice"));
+
+        // Assert
+        assertFalse(fourthBook.isBorrowed);
+    }
+
+    private void borrowNewBooks(String userName, int count) {
+        for (int i = 0; i < count; i++) {
+            String isbn = "limit-" + i;
+            TestData.addBook(isbn);
+            manager.createLoan(isbn, userName);
+        }
     }
 }
