@@ -22,10 +22,10 @@ public class LibraryController {
     public ResponseEntity<List<Loan>> getUserLoans(@PathVariable String name) {
         // Exposes internal structure and uses static state directly
         User user = LibraryManager.users.stream()
-                .filter(u -> u.name != null && u.name.equals(name))
+                .filter(u -> u.getName() != null && u.getName().equals(name))
                 .findFirst()
                 .orElse(null);
-        return user != null ? ResponseEntity.ok(user.loans) : ResponseEntity.notFound().build();
+        return user != null ? ResponseEntity.ok(user.getLoans()) : ResponseEntity.notFound().build();
     }
 
     @GetMapping("/books")

@@ -110,7 +110,7 @@ class LoanLimitsTest {
         assertThrows(RuntimeException.class, () -> manager.createLoan("444", "Alice"));
 
         // Assert
-        assertFalse(fourthBook.isBorrowed);
+        assertFalse(fourthBook.isBorrowed());
     }
 
     private void borrowNewBooks(String userName, int count) {

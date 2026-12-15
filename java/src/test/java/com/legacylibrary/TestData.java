@@ -14,30 +14,21 @@ final class TestData {
 
     /** Ajoute un livre papier disponible à la bibliothèque. */
     static Book addBook(String isbn) {
-        Book book = new Book();
-        book.title = "Livre " + isbn;
-        book.author = "Auteur inconnu";
-        book.isbn = isbn;
+        Book book = new Book(isbn, "Livre " + isbn, "Auteur inconnu");
         DatabaseHelper.books.add(book);
         return book;
     }
 
     /** Ajoute un livre numérique à la bibliothèque. */
     static EBook addEBook(String isbn) {
-        EBook ebook = new EBook();
-        ebook.title = "Livre numérique " + isbn;
-        ebook.author = "Auteur inconnu";
-        ebook.isbn = isbn;
-        ebook.format = "EPUB";
+        EBook ebook = new EBook(isbn, "Livre numérique " + isbn, "Auteur inconnu", "EPUB");
         DatabaseHelper.books.add(ebook);
         return ebook;
     }
 
     /** Ajoute un utilisateur. Types possibles : STUDENT, TEACHER, LIBRARIAN, GUEST. */
     static User addUser(String name, String type) {
-        User user = new User();
-        user.name = name;
-        user.type = type;
+        User user = new User(name, type);
         DatabaseHelper.users.add(user);
         return user;
     }

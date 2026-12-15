@@ -36,8 +36,8 @@ class LoanTest {
 
         // Assert
         assertNotNull(loan);
-        assertEquals("123-456", loan.book.isbn);
-        assertEquals("Alice", loan.user.name);
+        assertEquals("123-456", loan.getBook().getIsbn());
+        assertEquals("Alice", loan.getUser().getName());
     }
 
     @Test
@@ -49,7 +49,7 @@ class LoanTest {
         manager.createLoan("123-456", "Alice");
 
         // Assert
-        assertTrue(manager.findBook("123-456").isBorrowed);
+        assertTrue(manager.findBook("123-456").isBorrowed());
     }
 
     @Test
@@ -63,7 +63,7 @@ class LoanTest {
         // Assert
         List<Loan> loans = manager.listLoansFor("Alice");
         assertEquals(1, loans.size());
-        assertEquals("123-456", loans.get(0).book.isbn);
+        assertEquals("123-456", loans.get(0).getBook().getIsbn());
     }
 
     @Test
@@ -75,7 +75,7 @@ class LoanTest {
         Loan loan = manager.createLoan("123-456", "Alice");
 
         // Assert
-        assertEquals(loan.loanDate.plusDays(14), loan.dueDate);
+        assertEquals(loan.getLoanDate().plusDays(14), loan.getDueDate());
     }
 
     @Test

@@ -1,12 +1,27 @@
 package com.legacylibrary;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 public class User {
-    public String name;
-    public String type; // STUDENT, TEACHER, LIBRARIAN, etc.
-    public List<Loan> loans = new ArrayList<>();
+    private final String name;
+    private final String type; // STUDENT, TEACHER, LIBRARIAN, etc.
+    private final List<Loan> loans = new ArrayList<>();
 
-    public String notes;
+    public User(String name, String type) {
+        this.name = name;
+        this.type = type;
+    }
+
+    public String getName() { return name; }
+    public String getType() { return type; }
+
+    public List<Loan> getLoans() {
+        return Collections.unmodifiableList(loans);
+    }
+
+    public void addLoan(Loan loan) {
+        loans.add(loan);
+    }
 }

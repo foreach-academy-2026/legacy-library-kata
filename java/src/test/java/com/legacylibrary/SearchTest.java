@@ -32,7 +32,7 @@ class SearchTest {
 
         // Assert
         assertNotNull(book);
-        assertEquals("Clean Code", book.title);
+        assertEquals("Clean Code", book.getTitle());
     }
 
     @Test
@@ -57,7 +57,7 @@ class SearchTest {
 
         // Assert
         assertNotNull(user);
-        assertEquals("STUDENT", user.type);
+        assertEquals("STUDENT", user.getType());
     }
 
     @Test
@@ -83,6 +83,6 @@ class SearchTest {
 
         // Assert
         assertNotNull(book);
-        assertEquals("111", book.isbn);
+        assertEquals("111", book.getIsbn());
     }
 }

@@ -25,11 +25,11 @@ public class LibraryControllerTest {
         req.put("userName", "Alice");
 
         Loan loan = controller.createLoan(req);
-        Assertions.assertEquals("123-456", loan.book.isbn);
-        Assertions.assertEquals("Alice", loan.user.name);
+        Assertions.assertEquals("123-456", loan.getBook().getIsbn());
+        Assertions.assertEquals("Alice", loan.getUser().getName());
 
         List<Loan> loans = controller.getUserLoans("Alice").getBody();
         Assertions.assertEquals(1, loans.size());
-        Assertions.assertEquals("123-456", loans.get(0).book.isbn);
+        Assertions.assertEquals("123-456", loans.get(0).getBook().getIsbn());
     }
 }

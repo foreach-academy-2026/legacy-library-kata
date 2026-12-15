@@ -21,27 +21,9 @@ public class DatabaseHelper {
     }
 
     private static void seed() {
-        User alice = new User();
-        alice.name = "Alice";
-        alice.type = "STUDENT";
-        users.add(alice);
-
-        User bob = new User();
-        bob.name = "Bob";
-        bob.type = "TEACHER";
-        users.add(bob);
-
-        Book b1 = new Book();
-        b1.title = "Clean Code";
-        b1.author = "Robert C. Martin";
-        b1.isbn = "123-456";
-        books.add(b1);
-
-        EBook eb = new EBook();
-        eb.title = "Effective Java";
-        eb.author = "Joshua Bloch";
-        eb.isbn = "999-888";
-        eb.format = "PDF";
-        books.add(eb);
+        users.add(new User("Alice", "STUDENT"));
+        users.add(new User("Bob", "TEACHER"));
+        books.add(new Book("123-456", "Clean Code", "Robert C. Martin"));
+        books.add(new EBook("999-888", "Effective Java", "Joshua Bloch", "PDF"));
     }
 }

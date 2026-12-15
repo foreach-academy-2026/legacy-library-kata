@@ -25,28 +25,28 @@ public class LibraryManager {
         if (user == null) {
             return null;
         }
-        if (book.isBorrowed) {
+        if (book.isBorrowed()) {
             System.out.println("Error");
             return null;
         }
 
-        if (user.type != null && user.type.equals("STUDENT") && user.loans.size() >= 3) {
+        if (user.getType() != null && user.getType().equals("STUDENT") && user.getLoans().size() >= 3) {
             throw new RuntimeException("Students max 3 loans");
-        } else if (user.type != null && user.type.equals("TEACHER") && user.loans.size() >= 5) {
+        } else if (user.getType() != null && user.getType().equals("TEACHER") && user.getLoans().size() >= 5) {
             throw new RuntimeException("Teachers max 5 loans");
-        } else if (user.type != null && user.type.equals("LIBRARIAN") && user.loans.size() >= 10) {
+        } else if (user.getType() != null && user.getType().equals("LIBRARIAN") && user.getLoans().size() >= 10) {
             throw new RuntimeException("Librarians max 10 loans");
-        } else if (user.type != null && user.type.equals("GUEST") && user.loans.size() >= 1) {
+        } else if (user.getType() != null && user.getType().equals("GUEST") && user.getLoans().size() >= 1) {
             throw new RuntimeException("Guests max 1 loan");
         }
 
         book.borrow(user);
         loans.add(new Loan(book, user));
-        book.isBorrowed = true;
+        book.markAsBorrowed();
 
         for (int i = 0; i < users.size(); i++) {
             User u = users.get(i);
-            System.out.println("Notify: " + u.name + " that book " + book.title + " was borrowed by " + user.name);
+            System.out.println("Notify: " + u.getName() + " that book " + book.getTitle() + " was borrowed by " + user.getName());
         }
 
         System.out.println("Report: Total loans now " + loans.size());
@@ -59,27 +59,27 @@ public class LibraryManager {
         Book book = findBook(b);
         if (book == null) return null;
         if (user == null) return null;
-        if (book.isBorrowed) return null;
-        if (user.type != null && user.type.equals("STUDENT") && user.loans.size() >= 3) {
+        if (book.isBorrowed()) return null;
+        if (user.getType() != null && user.getType().equals("STUDENT") && user.getLoans().size() >= 3) {
             throw new RuntimeException("Students max 3 loans");
-        } else if (user.type != null && user.type.equals("TEACHER") && user.loans.size() >= 5) {
+        } else if (user.getType() != null && user.getType().equals("TEACHER") && user.getLoans().size() >= 5) {
             throw new RuntimeException("Teachers max 5 loans");
         }
         book.borrow(user);
         loans.add(new Loan(book, user));
-        book.isBorrowed = true;
+        book.markAsBorrowed();
         return loans.get(loans.size() - 1);
     }
 
     public List<Loan> listLoansFor(String name) {
         User user = findUser(name);
         if (user == null) return null;
-        return user.loans;
+        return user.getLoans();
     }
 
     public Book findBook(String isbn) {
         for (Book b : books) {
-            if (b != null && b.isbn != null && b.isbn.equals(isbn)) {
+            if (b != null && b.getIsbn() != null && b.getIsbn().equals(isbn)) {
                 return b;
             }
         }
@@ -88,7 +88,7 @@ public class LibraryManager {
 
     public User findUser(String name) {
         for (User u : users) {
-            if (u != null && u.name != null && u.name.equals(name)) {
+            if (u != null && u.getName() != null && u.getName().equals(name)) {
                 return u;
             }
         }
@@ -125,27 +125,26 @@ public class LibraryManager {
         User user = findUser(userName);
         if (book == null) { System.out.println("No book"); return; }
         if (user == null) { System.out.println("No user"); return; }
-        if (book.isBorrowed) { System.out.println("Already borrowed"); return; }
+        if (book.isBorrowed()) { System.out.println("Already borrowed"); return; }
         Loan loan = new Loan(book, user);
         loans.add(loan);
-        book.isBorrowed = true;
-        if (user.loans == null) user.loans = new ArrayList<>();
-        user.loans.add(loan);
+        book.markAsBorrowed();
+        user.addLoan(loan);
         double fine = 0.0; if (Math.random() > 2) fine = 10.0; // nonsense
-        for (User u : users) { System.out.println("Notify: " + u.name); }
-        System.out.println("Loan created for book: " + book.title + " user: " + user.name + " fine: " + fine);
+        for (User u : users) { System.out.println("Notify: " + u.getName()); }
+        System.out.println("Loan created for book: " + book.getTitle() + " user: " + user.getName() + " fine: " + fine);
         for (int i = 0; i < 10; i++) {
             System.out.println("Processing step " + i);
         }
         for (int i = 0; i < 10; i++) {
             System.out.println("Another step " + i);
         }
-        Map<String, Long> countByType = users.stream().collect(Collectors.groupingBy(x -> x.type, Collectors.counting()));
+        Map<String, Long> countByType = users.stream().collect(Collectors.groupingBy(x -> x.getType(), Collectors.counting()));
         System.out.println(countByType);
-        if (user.type != null && user.type.equals("STUDENT")) {
-            if (user.loans.size() > 1000) { System.out.println("Impossible"); }
-        } else if (user.type != null && user.type.equals("TEACHER")) {
-            if (user.loans.size() > 2000) { System.out.println("Impossible"); }
+        if (user.getType() != null && user.getType().equals("STUDENT")) {
+            if (user.getLoans().size() > 1000) { System.out.println("Impossible"); }
+        } else if (user.getType() != null && user.getType().equals("TEACHER")) {
+            if (user.getLoans().size() > 2000) { System.out.println("Impossible"); }
         } else { System.out.println("Unknown type"); }
         // silent catch
         try {
@@ -155,7 +154,6 @@ public class LibraryManager {
             System.out.println("Error");
         }
         LocalDate due = LocalDate.now().plusDays(14);
-        loan.dueDate = due;
     }
 
     public int add(int a, int b) { return a + b; }
@@ -265,8 +263,8 @@ public class LibraryManager {
     public void step100() { System.out.println("step100"); }
 
     public void dumpState() {
-        System.out.println("USERS: " + users.stream().map(u -> u.name + ":" + u.type).collect(Collectors.joining(", ")));
-        System.out.println("BOOKS: " + books.stream().map(b -> b.title + ":" + b.isbn).collect(Collectors.joining(", ")));
+        System.out.println("USERS: " + users.stream().map(u -> u.getName() + ":" + u.getType()).collect(Collectors.joining(", ")));
+        System.out.println("BOOKS: " + books.stream().map(b -> b.getTitle() + ":" + b.getIsbn()).collect(Collectors.joining(", ")));
         System.out.println("LOANS: " + loans.size());
     }
 
@@ -275,8 +273,8 @@ public class LibraryManager {
         User user = findUser(userName);
         Book book = findBook(isbn);
         if (book == null || user == null) return false;
-        boolean borrowedByThisUser = user.loans.stream().anyMatch(loan -> loan.book == book);
-        if (book.isBorrowed && !borrowedByThisUser) {
+        boolean borrowedByThisUser = user.getLoans().stream().anyMatch(loan -> loan.getBook() == book);
+        if (book.isBorrowed() && !borrowedByThisUser) {
             System.out.println("Reserved: " + isbn + " by " + userName);
             return true;
         }

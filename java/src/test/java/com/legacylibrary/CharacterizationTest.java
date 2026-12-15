@@ -66,7 +66,7 @@ class CharacterizationTest {
         assertDoesNotThrow(() -> manager.processLoan("999-888", "Alice"));
 
         // Assert
-        assertTrue(manager.findBook("999-888").isBorrowed);
+        assertTrue(manager.findBook("999-888").isBorrowed());
     }
 
     @Test
@@ -83,8 +83,8 @@ class CharacterizationTest {
         assertThrows(RuntimeException.class, () -> fourthBook.borrow(alice));
 
         // Assert
-        assertEquals(4, alice.loans.size());
-        assertTrue(fourthBook.isBorrowed);
+        assertEquals(4, alice.getLoans().size());
+        assertTrue(fourthBook.isBorrowed());
     }
 
     @Test
