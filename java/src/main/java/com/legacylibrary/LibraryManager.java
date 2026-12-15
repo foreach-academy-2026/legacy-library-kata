@@ -161,7 +161,7 @@ public class LibraryManager {
     public int add(int a, int b) { return a + b; }
     public int sub(int a, int b) { return a - b; }
     public int mul(int a, int b) { return a * b; }
-    public int div(int a, int b) { if (b==0) return 0; return a / b; }
+    public int div(int a, int b) { return a / b; }
 
     public void step1() { System.out.println("step1"); }
     public void step2() { System.out.println("step2"); }
