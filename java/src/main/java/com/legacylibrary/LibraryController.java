@@ -19,19 +19,27 @@ public class LibraryController {
     }
 
     @PostMapping("/loans")
-    public Loan createLoan(@RequestBody Map<String, String> request) {
-        return loanService.createLoan(request.get("isbn"), request.get("userName"));
+    public LoanResponse createLoan(@RequestBody Map<String, String> request) {
+        Loan loan = loanService.createLoan(request.get("isbn"), request.get("userName"));
+        return loan == null ? null : LoanResponse.from(loan);
     }
 
     @GetMapping("/users/{name}/loans")
-    public ResponseEntity<List<Loan>> getUserLoans(@PathVariable String name) {
+    public ResponseEntity<List<LoanResponse>> getUserLoans(@PathVariable String name) {
         List<Loan> loans = loanService.listLoansFor(name);
-        return loans != null ? ResponseEntity.ok(loans) : ResponseEntity.notFound().build();
+        if (loans == null) {
+            return ResponseEntity.notFound().build();
+        }
+        return ResponseEntity.ok(loans.stream().map(LoanResponse::from).toList());
     }
 
     @GetMapping("/books")
-    public List<Book> getBooks() { return bookService.getAllBooks(); }
+    public List<BookResponse> getBooks() {
+        return bookService.getAllBooks().stream().map(BookResponse::from).toList();
+    }
 
     @GetMapping("/users")
-    public List<User> getUsers() { return userService.getAllUsers(); }
+    public List<UserResponse> getUsers() {
+        return userService.getAllUsers().stream().map(UserResponse::from).toList();
+    }
 }
