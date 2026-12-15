@@ -11,6 +11,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -95,5 +96,15 @@ class LibraryApiIT {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(2))
                 .andExpect(jsonPath("$[0].name").value("Alice"));
+    }
+
+    @Test
+    @DisplayName("BUG ? POST /loans avec un livre inconnu répond 200 avec un corps vide")
+    void answers200WithAnEmptyBodyForAnUnknownBook() throws Exception {
+        mockMvc.perform(post("/loans")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"isbn\": \"000-000\", \"userName\": \"Alice\"}"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(""));
     }
 }

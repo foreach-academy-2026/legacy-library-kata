@@ -25,10 +25,11 @@ public class LibraryControllerTest {
         req.put("userName", "Alice");
 
         Loan loan = controller.createLoan(req);
-        // Weak assertion: just checks not null
-        Assertions.assertNotNull(loan);
+        Assertions.assertEquals("123-456", loan.book.isbn);
+        Assertions.assertEquals("Alice", loan.user.name);
 
         List<Loan> loans = controller.getUserLoans("Alice").getBody();
-        Assertions.assertTrue(loans != null && loans.size() >= 1);
+        Assertions.assertEquals(1, loans.size());
+        Assertions.assertEquals("123-456", loans.get(0).book.isbn);
     }
 }
