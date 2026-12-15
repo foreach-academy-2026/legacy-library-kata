@@ -1,7 +1,10 @@
 package com.legacylibrary;
 
+import org.springframework.stereotype.Service;
+
 import java.util.List;
 
+@Service
 public class LoanService {
     private final BookService bookService;
     private final UserService userService;
@@ -26,7 +29,6 @@ public class LoanService {
         book.markAsBorrowed();
         Loan loan = new Loan(book, user);
         user.addLoan(loan);
-        DatabaseHelper.loans.add(loan);
         System.out.println("Notify: book " + book.getTitle() + " was borrowed by " + user.getName());
         return loan;
     }

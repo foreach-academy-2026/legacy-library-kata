@@ -8,9 +8,15 @@ import java.util.Map;
 
 @RestController
 public class LibraryController {
-    private final BookService bookService = new BookService();
-    private final UserService userService = new UserService();
-    private final LoanService loanService = new LoanService(bookService, userService);
+    private final BookService bookService;
+    private final UserService userService;
+    private final LoanService loanService;
+
+    public LibraryController(BookService bookService, UserService userService, LoanService loanService) {
+        this.bookService = bookService;
+        this.userService = userService;
+        this.loanService = loanService;
+    }
 
     @PostMapping("/loans")
     public Loan createLoan(@RequestBody Map<String, String> request) {

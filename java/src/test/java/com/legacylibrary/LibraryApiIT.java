@@ -1,12 +1,12 @@
 package com.legacylibrary;
 
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
+import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -21,17 +21,12 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  */
 @SpringBootTest        // démarre la vraie application Spring
 @AutoConfigureMockMvc  // permet d'appeler l'API depuis le test
+@DirtiesContext(classMode = DirtiesContext.ClassMode.BEFORE_EACH_TEST_METHOD) // une bibliothèque neuve pour chaque test
 class LibraryApiIT {
 
     @Autowired
     private MockMvc mockMvc;
 
-    @BeforeEach
-    void resetDatabase() {
-        // La « base de données » est partagée par tous les tests (listes statiques) :
-        // on la remet dans son état de départ avant chaque test.
-        DatabaseHelper.reset();
-    }
 
     @Test
     @DisplayName("GET /books renvoie la liste des livres")

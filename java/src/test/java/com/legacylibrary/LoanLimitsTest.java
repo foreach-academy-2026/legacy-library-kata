@@ -1,6 +1,5 @@
 package com.legacylibrary;
 
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -13,24 +12,21 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
  */
 class LoanLimitsTest {
 
-    private final BookService bookService = new BookService();
-    private final UserService userService = new UserService();
+    private final BookRepository books = new InMemoryBookRepository();
+    private final UserRepository users = new InMemoryUserRepository();
+    private final TestData testData = new TestData(books, users);
+    private final BookService bookService = new BookService(books);
+    private final UserService userService = new UserService(users);
     private final LoanService loanService = new LoanService(bookService, userService);
 
-    @BeforeEach
-    void resetDatabase() {
-        // La « base de données » est partagée par tous les tests (listes statiques) :
-        // on la remet dans son état de départ avant chaque test.
-        DatabaseHelper.reset();
-    }
 
     @Test
     @DisplayName("un étudiant peut emprunter 3 livres")
     void aStudentCanBorrowThreeBooks() {
         // Arrange : Alice est étudiante ; on ajoute 3 livres à la bibliothèque
-        TestData.addBook("111");
-        TestData.addBook("222");
-        TestData.addBook("333");
+        testData.addBook("111");
+        testData.addBook("222");
+        testData.addBook("333");
 
         // Act
         loanService.createLoan("111", "Alice");
@@ -46,7 +42,7 @@ class LoanLimitsTest {
     void aStudentCannotBorrowAFourthBook() {
         // Arrange : Alice (étudiante) a déjà 3 emprunts
         borrowNewBooks("Alice", 3);
-        TestData.addBook("444");
+        testData.addBook("444");
 
         // Act & Assert
         assertThrows(RuntimeException.class, () -> loanService.createLoan("444", "Alice"));
@@ -57,7 +53,7 @@ class LoanLimitsTest {
     void aTeacherCanBorrowFiveBooks() {
         // Arrange : Bob (enseignant) a déjà 4 emprunts
         borrowNewBooks("Bob", 4);
-        TestData.addBook("555");
+        testData.addBook("555");
 
         // Act
         loanService.createLoan("555", "Bob");
@@ -71,7 +67,7 @@ class LoanLimitsTest {
     void aTeacherCannotBorrowASixthBook() {
         // Arrange : Bob (enseignant) a déjà 5 emprunts
         borrowNewBooks("Bob", 5);
-        TestData.addBook("666");
+        testData.addBook("666");
 
         // Act & Assert
         assertThrows(RuntimeException.class, () -> loanService.createLoan("666", "Bob"));
@@ -81,9 +77,9 @@ class LoanLimitsTest {
     @DisplayName("un invité ne peut emprunter qu'un seul livre")
     void aGuestCanBorrowOnlyOneBook() {
         // Arrange : Gaston (invité) a déjà 1 emprunt
-        TestData.addUser("Gaston", "GUEST");
+        testData.addUser("Gaston", "GUEST");
         borrowNewBooks("Gaston", 1);
-        TestData.addBook("222");
+        testData.addBook("222");
 
         // Act & Assert
         assertThrows(RuntimeException.class, () -> loanService.createLoan("222", "Gaston"));
@@ -93,9 +89,9 @@ class LoanLimitsTest {
     @DisplayName("un bibliothécaire ne peut pas emprunter un 11e livre")
     void aLibrarianCannotBorrowAnEleventhBook() {
         // Arrange : Lucie (bibliothécaire) a déjà 10 emprunts
-        TestData.addUser("Lucie", "LIBRARIAN");
+        testData.addUser("Lucie", "LIBRARIAN");
         borrowNewBooks("Lucie", 10);
-        TestData.addBook("011");
+        testData.addBook("011");
 
         // Act & Assert
         assertThrows(RuntimeException.class, () -> loanService.createLoan("011", "Lucie"));
@@ -106,7 +102,7 @@ class LoanLimitsTest {
     void aRefusedLoanLeavesTheBookAvailable() {
         // Arrange : Alice (étudiante) a déjà 3 emprunts
         borrowNewBooks("Alice", 3);
-        Book fourthBook = TestData.addBook("444");
+        Book fourthBook = testData.addBook("444");
 
         // Act
         assertThrows(RuntimeException.class, () -> loanService.createLoan("444", "Alice"));
@@ -118,7 +114,7 @@ class LoanLimitsTest {
     private void borrowNewBooks(String userName, int count) {
         for (int i = 0; i < count; i++) {
             String isbn = "limit-" + i;
-            TestData.addBook(isbn);
+            testData.addBook(isbn);
             loanService.createLoan(isbn, userName);
         }
     }

@@ -1,7 +1,6 @@
 package com.legacylibrary;
 
 import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.HashMap;
@@ -11,14 +10,12 @@ import java.util.Map;
 // Test d'origine du projet. Partie libre : que vérifie-t-il vraiment ?
 public class LibraryControllerTest {
 
-    @BeforeEach
-    void resetDatabase() {
-        DatabaseHelper.reset();
-    }
 
     @Test
     public void testCreateLoanAndList() {
-        LibraryController controller = new LibraryController();
+        BookService bookService = new BookService(new InMemoryBookRepository());
+        UserService userService = new UserService(new InMemoryUserRepository());
+        LibraryController controller = new LibraryController(bookService, userService, new LoanService(bookService, userService));
 
         Map<String, String> req = new HashMap<>();
         req.put("isbn", "123-456");

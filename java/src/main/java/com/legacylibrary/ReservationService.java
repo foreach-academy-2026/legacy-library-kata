@@ -1,5 +1,8 @@
 package com.legacylibrary;
 
+import org.springframework.stereotype.Service;
+
+@Service
 public class ReservationService {
     private final BookService bookService;
     private final UserService userService;

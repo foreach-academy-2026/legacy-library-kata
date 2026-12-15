@@ -1,6 +1,5 @@
 package com.legacylibrary;
 
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -12,14 +11,13 @@ import static org.junit.jupiter.api.Assertions.assertNull;
  */
 class CharacterizationTest {
 
-    private final BookService bookService = new BookService();
-    private final UserService userService = new UserService();
+    private final BookRepository books = new InMemoryBookRepository();
+    private final UserRepository users = new InMemoryUserRepository();
+    private final TestData testData = new TestData(books, users);
+    private final BookService bookService = new BookService(books);
+    private final UserService userService = new UserService(users);
     private final LoanService loanService = new LoanService(bookService, userService);
 
-    @BeforeEach
-    void resetDatabase() {
-        DatabaseHelper.reset();
-    }
 
     @Test
     @DisplayName("createLoan est sensible à la casse du nom d'utilisateur")
