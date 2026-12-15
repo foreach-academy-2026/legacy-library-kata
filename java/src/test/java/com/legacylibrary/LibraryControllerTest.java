@@ -15,7 +15,7 @@ public class LibraryControllerTest {
     public void testCreateLoanAndList() {
         BookService bookService = new BookService(new InMemoryBookRepository());
         UserService userService = new UserService(new InMemoryUserRepository());
-        LibraryController controller = new LibraryController(bookService, userService, new LoanService(bookService, userService));
+        LibraryController controller = new LibraryController(bookService, userService, new LoanService(bookService, userService, List.of()));
 
         Map<String, String> req = new HashMap<>();
         req.put("isbn", "123-456");

@@ -1,5 +1,7 @@
 package com.legacylibrary;
 
+import java.util.List;
+
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -17,7 +19,7 @@ class LoanLimitsTest {
     private final TestData testData = new TestData(books, users);
     private final BookService bookService = new BookService(books);
     private final UserService userService = new UserService(users);
-    private final LoanService loanService = new LoanService(bookService, userService);
+    private final LoanService loanService = new LoanService(bookService, userService, List.of());
 
 
     @Test

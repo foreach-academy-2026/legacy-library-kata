@@ -8,10 +8,12 @@ import java.util.List;
 public class LoanService {
     private final BookService bookService;
     private final UserService userService;
+    private final List<LoanListener> loanListeners;
 
-    public LoanService(BookService bookService, UserService userService) {
+    public LoanService(BookService bookService, UserService userService, List<LoanListener> loanListeners) {
         this.bookService = bookService;
         this.userService = userService;
+        this.loanListeners = loanListeners;
     }
 
     public Loan createLoan(String isbn, String userName) {
@@ -29,7 +31,7 @@ public class LoanService {
         book.markAsBorrowed();
         Loan loan = new Loan(book, user);
         user.addLoan(loan);
-        System.out.println("Notify: book " + book.getTitle() + " was borrowed by " + user.getName());
+        loanListeners.forEach(listener -> listener.onLoanCreated(loan));
         return loan;
     }
 

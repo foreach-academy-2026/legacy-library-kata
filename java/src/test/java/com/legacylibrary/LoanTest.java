@@ -21,7 +21,7 @@ class LoanTest {
     private final TestData testData = new TestData(books, users);
     private final BookService bookService = new BookService(books);
     private final UserService userService = new UserService(users);
-    private final LoanService loanService = new LoanService(bookService, userService);
+    private final LoanService loanService = new LoanService(bookService, userService, List.of());
 
 
     @Test
