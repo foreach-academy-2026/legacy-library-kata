@@ -10,8 +10,8 @@ import java.util.Optional;
 @Repository
 public class InMemoryBookRepository implements BookRepository {
     private final List<Book> books = new ArrayList<>(List.of(
-            new Book("123-456", "Clean Code", "Robert C. Martin"),
-            new EBook("999-888", "Effective Java", "Joshua Bloch", "PDF")
+            BookFactory.paperBook("123-456", "Clean Code", "Robert C. Martin"),
+            BookFactory.eBook("999-888", "Effective Java", "Joshua Bloch", "PDF")
     ));
 
     @Override

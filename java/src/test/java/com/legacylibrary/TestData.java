@@ -18,14 +18,14 @@ final class TestData {
 
     /** Ajoute un livre papier disponible à la bibliothèque. */
     Book addBook(String isbn) {
-        Book book = new Book(isbn, "Livre " + isbn, "Auteur inconnu");
+        Book book = BookFactory.paperBook(isbn, "Livre " + isbn, "Auteur inconnu");
         books.add(book);
         return book;
     }
 
     /** Ajoute un livre numérique à la bibliothèque. */
-    EBook addEBook(String isbn) {
-        EBook ebook = new EBook(isbn, "Livre numérique " + isbn, "Auteur inconnu", "EPUB");
+    Book addEBook(String isbn) {
+        Book ebook = BookFactory.eBook(isbn, "Livre numérique " + isbn, "Auteur inconnu", "EPUB");
         books.add(ebook);
         return ebook;
     }
