@@ -6,6 +6,7 @@ namespace LegacyLibrary\Tests\Unit;
 
 use LegacyLibrary\DatabaseHelper;
 use LegacyLibrary\LibraryManager;
+use LegacyLibrary\Tests\TestData;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\Attributes\TestDox;
 use PHPUnit\Framework\TestCase;
@@ -43,31 +44,48 @@ final class SearchTest extends TestCase
     #[TestDox("ne trouve aucun livre pour un ISBN inconnu")]
     public function findsNoBookForAnUnknownIsbn(): void
     {
-        // À vous de jouer !
-        $this->markTestIncomplete('Test à écrire');
+        // Act
+        $book = $this->manager->findBook('999-999');
+
+        // Assert
+        self::assertNull($book);
     }
 
     #[Test]
     #[TestDox("trouve un utilisateur grâce à son nom")]
     public function findsAUserByName(): void
     {
-        // À vous de jouer !
-        $this->markTestIncomplete('Test à écrire');
+        // Act
+        $user = $this->manager->findUser('Alice');
+
+        // Assert
+        self::assertNotNull($user);
+        self::assertSame('Alice', $user->name);
     }
 
     #[Test]
     #[TestDox("ne trouve aucun utilisateur pour un nom inconnu")]
     public function findsNoUserForAnUnknownName(): void
     {
-        // À vous de jouer !
-        $this->markTestIncomplete('Test à écrire');
+        // Act
+        $user = $this->manager->findUser('Zelda');
+
+        // Assert
+        self::assertNull($user);
     }
 
     #[Test]
     #[TestDox("trouve un livre ajouté par le test")]
     public function findsABookAddedByTheTest(): void
     {
-        // À vous de jouer !
-        $this->markTestIncomplete('Test à écrire');
+        // Arrange : on ajoute un livre à la bibliothèque
+        $added = TestData::addBook('987-654');
+
+        // Act
+        $book = $this->manager->findBook('987-654');
+
+        // Assert
+        self::assertNotNull($book);
+        self::assertSame($added, $book);
     }
 }

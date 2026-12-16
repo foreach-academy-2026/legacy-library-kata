@@ -44,55 +44,80 @@ final class LoanTest extends TestCase
     #[TestDox("le livre emprunté n'est plus disponible")]
     public function theBorrowedBookIsNoLongerAvailable(): void
     {
-        // À vous de jouer !
-        $this->markTestIncomplete('Test à écrire');
+        // Arrange : au démarrage, Alice est étudiante et « Clean Code » (123-456) est disponible
+
+        // Act
+        $this->manager->createLoan('123-456', 'Alice');
+        $loan2 = $this->manager->createLoan('123-456', 'Bob');
     }
 
     #[Test]
     #[TestDox("l'emprunt apparaît dans la liste des emprunts de l'utilisateur")]
     public function theLoanAppearsInTheUserLoans(): void
     {
-        // À vous de jouer !
-        $this->markTestIncomplete('Test à écrire');
+        // Act
+        $this->manager->createLoan('123-456', 'Alice');
+        $loans = $this->manager->listLoansFor('Alice');
     }
 
     #[Test]
     #[TestDox("la date de retour est dans 14 jours")]
     public function theBookIsDueInFourteenDays(): void
     {
-        // À vous de jouer !
-        $this->markTestIncomplete('Test à écrire');
+        // Act
+        $loan = $this->manager->createLoan('123-456', 'Alice');
+
+        // Assert
+        $expectedReturnDate = (new \DateTimeImmutable())->modify('+14 days');
+        self::assertSame($expectedReturnDate->format('Y-m-d'), $loan->dueDate->format('Y-m-d'));
     }
 
     #[Test]
     #[TestDox("refuse d'emprunter un livre inconnu")]
     public function refusesAnUnknownBook(): void
     {
-        // À vous de jouer !
-        $this->markTestIncomplete('Test à écrire');
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('Livre inconnu');
+
+        // Act
+        $this->manager->createLoan('999-999', 'Alice');
+
+
     }
 
     #[Test]
     #[TestDox("refuse un emprunt pour un utilisateur inconnu")]
     public function refusesAnUnknownUser(): void
     {
-        // À vous de jouer !
-        $this->markTestIncomplete('Test à écrire');
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('Utilisateur inconnu');
+
+        // Act
+        $this->manager->createLoan('123-456', 'Zelda');
     }
 
     #[Test]
     #[TestDox("refuse d'emprunter un livre déjà emprunté")]
     public function refusesABookAlreadyBorrowed(): void
     {
-        // À vous de jouer !
-        $this->markTestIncomplete('Test à écrire');
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('Livre déjà emprunté');
+
+        // Arrange
+        $this->manager->createLoan('123-456', 'Alice');
+
+        // Act
+        $this->manager->createLoan('123-456', 'Bob');
     }
 
     #[Test]
     #[TestDox("refuse de prêter un livre numérique")]
     public function refusesToLendAnEBook(): void
     {
-        // À vous de jouer !
-        $this->markTestIncomplete('Test à écrire');
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('Livre numérique non empruntable');
+
+        // Act
+        $this->manager->createLoan('999-888', 'Alice');
     }
 }

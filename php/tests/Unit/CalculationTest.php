@@ -41,31 +41,47 @@ final class CalculationTest extends TestCase
     #[TestDox("soustrait deux nombres")]
     public function subtractsTwoNumbers(): void
     {
-        // À vous de jouer !
-        $this->markTestIncomplete('Test à écrire');
+        // Arrange
+        $a = 6;
+        $b = 3;
+
+        // Act
+        $result = $this->manager->sub($a, $b);
+
+        // Assert
+        self::assertSame(3, $result);
     }
 
     #[Test]
     #[TestDox("multiplie deux nombres")]
     public function multipliesTwoNumbers(): void
     {
-        // À vous de jouer !
-        $this->markTestIncomplete('Test à écrire');
+        $a = 4;
+        $b = 5;
+
+        $result = $this->manager->mul($a, $b);
+
+        self::assertSame(20, $result);
     }
 
     #[Test]
     #[TestDox("divise deux nombres entiers, sans garder les décimales (7 / 2 = 3)")]
     public function dividesTwoNumbers(): void
     {
-        // À vous de jouer !
-        $this->markTestIncomplete('Test à écrire');
+        $a = 7;
+        $b = 2;
+
+        $result = $this->manager->div($a, $b);
+
+        self::assertSame(3, $result);
     }
 
     #[Test]
     #[TestDox("refuse une division par zéro")]
     public function rejectsADivisionByZero(): void
     {
-        // À vous de jouer !
-        $this->markTestIncomplete('Test à écrire');
+        $this->expectException(\Throwable::class);
+
+        $this->manager->div(10, 0);
     }
 }
