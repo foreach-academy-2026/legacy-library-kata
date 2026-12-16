@@ -1,63 +1,43 @@
 package com.legacylibrary;
 
-import org.junit.jupiter.api.Disabled;
+import com.legacylibrary.util.Calculator;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
-/**
- * Étape 1 · Échauffement : les calculs de LibraryManager.
- * Des fonctions simples : on leur donne des nombres, elles renvoient un résultat.
- */
 class CalculationTest {
 
-    private final LibraryManager manager = new LibraryManager();
+    private final Calculator calculator = new Calculator();
 
     @Test
     @DisplayName("additionne deux nombres")
     void addsTwoNumbers() {
-        // Arrange
-        int a = 2;
-        int b = 3;
-
-        // Act
-        int result = manager.add(a, b);
-
-        // Assert
-        assertEquals(5, result);
+        assertEquals(5, calculator.add(2, 3));
     }
 
     @Test
-    @Disabled("À écrire")
     @DisplayName("soustrait deux nombres")
     void subtractsTwoNumbers() {
-        // À vous de jouer !
-        fail("Test à écrire");
+        assertEquals(6, calculator.sub(10, 4));
     }
 
     @Test
-    @Disabled("À écrire")
     @DisplayName("multiplie deux nombres")
     void multipliesTwoNumbers() {
-        // À vous de jouer !
-        fail("Test à écrire");
+        assertEquals(42, calculator.mul(6, 7));
     }
 
     @Test
-    @Disabled("À écrire")
     @DisplayName("divise deux nombres entiers, sans garder les décimales (7 / 2 = 3)")
     void dividesTwoNumbers() {
-        // À vous de jouer !
-        fail("Test à écrire");
+        assertEquals(3, calculator.div(7, 2));
     }
 
     @Test
-    @Disabled("À écrire")
     @DisplayName("refuse une division par zéro")
     void rejectsADivisionByZero() {
-        // À vous de jouer !
-        fail("Test à écrire");
+        assertThrows(IllegalArgumentException.class, () -> calculator.div(5, 0));
     }
 }

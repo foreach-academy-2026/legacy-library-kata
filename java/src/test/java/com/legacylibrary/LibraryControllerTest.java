@@ -1,34 +1,31 @@
 package com.legacylibrary;
 
-import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.BeforeEach;
+import com.legacylibrary.api.LibraryController;
+import com.legacylibrary.api.LoanDto;
+import com.legacylibrary.api.LoanRequest;
 import org.junit.jupiter.api.Test;
 
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
-// Test d'origine du projet. Partie libre : que vérifie-t-il vraiment ?
-public class LibraryControllerTest {
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
-    @BeforeEach
-    void resetDatabase() {
-        DatabaseHelper.reset();
-    }
+class LibraryControllerTest {
+
+    private final TestLibrary library = new TestLibrary();
+    private final LibraryController controller =
+            new LibraryController(library.loanService, library.bookService, library.userService);
 
     @Test
-    public void testCreateLoanAndList() {
-        LibraryController controller = new LibraryController();
+    void createsALoanAndListsIt() {
+        LoanDto loan = controller.createLoan(new LoanRequest("123-456", "Alice"));
 
-        Map<String, String> req = new HashMap<>();
-        req.put("isbn", "123-456");
-        req.put("userName", "Alice");
+        assertEquals("123-456", loan.book().isbn());
+        assertEquals("Alice", loan.user().name());
+        assertTrue(loan.book().borrowed());
 
-        Loan loan = controller.createLoan(req);
-        // Weak assertion: just checks not null
-        Assertions.assertNotNull(loan);
-
-        List<Loan> loans = controller.getUserLoans("Alice");
-        Assertions.assertTrue(loans != null && loans.size() >= 1);
+        List<LoanDto> loans = controller.getUserLoans("Alice");
+        assertEquals(1, loans.size());
+        assertEquals("123-456", loans.get(0).book().isbn());
     }
 }

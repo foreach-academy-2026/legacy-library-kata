@@ -1,89 +1,98 @@
 package com.legacylibrary;
 
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
+import com.legacylibrary.domain.PaperBook;
+import com.legacylibrary.domain.UserType;
+import com.legacylibrary.exception.LoanLimitExceededException;
+import com.legacylibrary.service.LoanService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
-/**
- * Étape 4 · Le nombre maximum d'emprunts selon le type d'utilisateur.
- */
 class LoanLimitsTest {
 
-    private final LibraryManager manager = new LibraryManager();
-
-    @BeforeEach
-    void resetDatabase() {
-        // La « base de données » est partagée par tous les tests (listes statiques) :
-        // on la remet dans son état de départ avant chaque test.
-        DatabaseHelper.reset();
-    }
+    private final TestLibrary library = new TestLibrary();
+    private final LoanService loanService = library.loanService;
 
     @Test
     @DisplayName("un étudiant peut emprunter 3 livres")
     void aStudentCanBorrowThreeBooks() {
-        // Arrange : Alice est étudiante ; on ajoute 3 livres à la bibliothèque
-        TestData.addBook("111");
-        TestData.addBook("222");
-        TestData.addBook("333");
+        borrowNewBooks("Alice", 3);
 
-        // Act
-        manager.createLoan("111", "Alice");
-        manager.createLoan("222", "Alice");
-        manager.createLoan("333", "Alice");
-
-        // Assert
-        assertEquals(3, manager.listLoansFor("Alice").size());
+        assertEquals(3, loanCount("Alice"));
     }
 
     @Test
-    @Disabled("À écrire")
     @DisplayName("un étudiant ne peut pas emprunter un 4e livre")
     void aStudentCannotBorrowAFourthBook() {
-        // À vous de jouer !
-        fail("Test à écrire");
+        borrowNewBooks("Alice", 3);
+        library.addBook("extra");
+
+        assertThrows(LoanLimitExceededException.class, () -> loanService.createLoan("extra", "Alice"));
+        assertEquals(3, loanCount("Alice"));
     }
 
     @Test
-    @Disabled("À écrire")
     @DisplayName("un enseignant peut emprunter 5 livres")
     void aTeacherCanBorrowFiveBooks() {
-        // À vous de jouer !
-        fail("Test à écrire");
+        borrowNewBooks("Bob", 5);
+
+        assertEquals(5, loanCount("Bob"));
     }
 
     @Test
-    @Disabled("À écrire")
     @DisplayName("un enseignant ne peut pas emprunter un 6e livre")
     void aTeacherCannotBorrowASixthBook() {
-        // À vous de jouer !
-        fail("Test à écrire");
+        borrowNewBooks("Bob", 5);
+        library.addBook("extra");
+
+        assertThrows(LoanLimitExceededException.class, () -> loanService.createLoan("extra", "Bob"));
+        assertEquals(5, loanCount("Bob"));
     }
 
     @Test
-    @Disabled("À écrire")
     @DisplayName("un invité ne peut emprunter qu'un seul livre")
     void aGuestCanBorrowOnlyOneBook() {
-        // À vous de jouer !
-        fail("Test à écrire");
+        library.addUser("Gaston", UserType.GUEST);
+        borrowNewBooks("Gaston", 1);
+        library.addBook("extra");
+
+        assertEquals(1, loanCount("Gaston"));
+        assertThrows(LoanLimitExceededException.class, () -> loanService.createLoan("extra", "Gaston"));
     }
 
     @Test
-    @Disabled("À écrire")
     @DisplayName("un bibliothécaire ne peut pas emprunter un 11e livre")
     void aLibrarianCannotBorrowAnEleventhBook() {
-        // À vous de jouer !
-        fail("Test à écrire");
+        library.addUser("Marie", UserType.LIBRARIAN);
+        borrowNewBooks("Marie", 10);
+        library.addBook("extra");
+
+        assertEquals(10, loanCount("Marie"));
+        assertThrows(LoanLimitExceededException.class, () -> loanService.createLoan("extra", "Marie"));
     }
 
     @Test
-    @Disabled("À écrire")
     @DisplayName("un emprunt refusé laisse le livre disponible")
     void aRefusedLoanLeavesTheBookAvailable() {
-        // À vous de jouer !
-        fail("Test à écrire");
+        borrowNewBooks("Alice", 3);
+        PaperBook extra = library.addBook("extra");
+
+        assertThrows(LoanLimitExceededException.class, () -> loanService.createLoan("extra", "Alice"));
+        assertFalse(extra.isBorrowed());
+    }
+
+    private void borrowNewBooks(String userName, int count) {
+        for (int i = 1; i <= count; i++) {
+            String isbn = userName + "-" + i;
+            library.addBook(isbn);
+            loanService.createLoan(isbn, userName);
+        }
+    }
+
+    private int loanCount(String userName) {
+        return library.userService.listLoansFor(userName).size();
     }
 }

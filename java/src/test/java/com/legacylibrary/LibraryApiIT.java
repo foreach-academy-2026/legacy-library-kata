@@ -1,7 +1,7 @@
 package com.legacylibrary;
 
+import com.legacylibrary.repository.SampleData;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -10,28 +10,25 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
-import static org.junit.jupiter.api.Assertions.fail;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/**
- * Étape 6 · Test d'intégration : on appelle la vraie API HTTP (controller + manager + données),
- * sans navigateur, grâce à MockMvc.
- */
-@SpringBootTest        // démarre la vraie application Spring
-@AutoConfigureMockMvc  // permet d'appeler l'API depuis le test
+@SpringBootTest
+@AutoConfigureMockMvc
 class LibraryApiIT {
 
     @Autowired
     private MockMvc mockMvc;
 
+    @Autowired
+    private SampleData sampleData;
+
     @BeforeEach
-    void resetDatabase() {
-        // La « base de données » est partagée par tous les tests (listes statiques) :
-        // on la remet dans son état de départ avant chaque test.
-        DatabaseHelper.reset();
+    void resetData() {
+        // Spring garde la même application entre les tests : on remet les données de départ.
+        sampleData.reset();
     }
 
     @Test
@@ -55,26 +52,41 @@ class LibraryApiIT {
     }
 
     @Test
-    @Disabled("À écrire")
     @DisplayName("GET /users/{name}/loans renvoie les emprunts de l'utilisateur")
     void listsTheLoansOfAUser() throws Exception {
-        // À vous de jouer !
-        fail("Test à écrire");
+        mockMvc.perform(post("/loans")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"isbn\": \"123-456\", \"userName\": \"Alice\"}"))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get("/users/Alice/loans"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].book.isbn").value("123-456"));
     }
 
     @Test
-    @Disabled("À écrire")
     @DisplayName("GET /users/{name}/loans renvoie une liste vide pour un utilisateur sans emprunt")
     void listsNoLoansForAUserWithoutLoans() throws Exception {
-        // À vous de jouer !
-        fail("Test à écrire");
+        mockMvc.perform(get("/users/Bob/loans"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(0));
     }
 
     @Test
-    @Disabled("À écrire")
     @DisplayName("GET /users/{name}/loans répond 404 pour un utilisateur inconnu")
     void answers404ForAnUnknownUser() throws Exception {
-        // À vous de jouer !
-        fail("Test à écrire");
+        mockMvc.perform(get("/users/Zorro/loans"))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    @DisplayName("GET /users renvoie la liste des utilisateurs")
+    void listsTheUsers() throws Exception {
+        mockMvc.perform(get("/users"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[0].name").value("Alice"))
+                .andExpect(jsonPath("$[1].name").value("Bob"));
     }
 }

@@ -1,61 +1,48 @@
 package com.legacylibrary;
 
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
+import com.legacylibrary.service.ReservationService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
 
-/**
- * Étape 5 · Réserver un livre avec reserve.
- */
 class ReservationTest {
 
-    private final LibraryManager manager = new LibraryManager();
-
-    @BeforeEach
-    void resetDatabase() {
-        // La « base de données » est partagée par tous les tests (listes statiques) :
-        // on la remet dans son état de départ avant chaque test.
-        DatabaseHelper.reset();
-    }
+    private final TestLibrary library = new TestLibrary();
+    private final ReservationService reservationService = library.reservationService;
 
     @Test
     @DisplayName("on peut réserver un livre emprunté par quelqu'un d'autre")
     void canReserveABookBorrowedBySomeoneElse() {
-        // Arrange : Bob emprunte « Clean Code »
-        manager.createLoan("123-456", "Bob");
+        library.loanService.createLoan("123-456", "Bob");
 
-        // Act : Alice le réserve
-        boolean reserved = manager.reserve("123-456", "Alice");
-
-        // Assert
-        assertTrue(reserved);
+        assertTrue(reservationService.reserve("123-456", "Alice"));
     }
 
     @Test
-    @Disabled("À écrire")
     @DisplayName("on ne peut pas réserver un livre disponible")
     void cannotReserveAnAvailableBook() {
-        // À vous de jouer !
-        fail("Test à écrire");
+        assertFalse(reservationService.reserve("123-456", "Alice"));
     }
 
     @Test
-    @Disabled("À écrire")
     @DisplayName("on ne peut pas réserver un livre inconnu")
     void cannotReserveAnUnknownBook() {
-        // À vous de jouer !
-        fail("Test à écrire");
+        assertFalse(reservationService.reserve("000-000", "Alice"));
     }
 
     @Test
-    @Disabled("À écrire")
     @DisplayName("on ne peut pas réserver un livre qu'on a soi-même emprunté")
     void cannotReserveABookYouBorrowedYourself() {
-        // À vous de jouer !
-        fail("Test à écrire");
+        library.loanService.createLoan("123-456", "Alice");
+
+        assertFalse(reservationService.reserve("123-456", "Alice"));
+    }
+
+    @Test
+    @DisplayName("on ne peut pas réserver un livre numérique")
+    void cannotReserveAnEBook() {
+        assertFalse(reservationService.reserve("999-888", "Alice"));
     }
 }
