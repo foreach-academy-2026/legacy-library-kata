@@ -1,13 +1,17 @@
 package com.legacylibrary;
 
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import java.time.LocalDate;
+import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.fail;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
 
 /**
  * Étape 3 · Emprunter un livre avec createLoan.
@@ -27,7 +31,7 @@ class LoanTest {
     @DisplayName("un étudiant emprunte un livre disponible")
     void aStudentBorrowsAnAvailableBook() {
         // Arrange : au démarrage, Alice est étudiante et « Clean Code » (123-456) est disponible
-
+        
         // Act
         Loan loan = manager.createLoan("123-456", "Alice");
 
@@ -38,31 +42,45 @@ class LoanTest {
     }
 
     @Test
-    @Disabled("À écrire")
     @DisplayName("le livre emprunté n'est plus disponible")
     void theBorrowedBookIsNoLongerAvailable() {
-        // À vous de jouer !
-        fail("Test à écrire");
+        // Arrange
+        manager.createLoan("123-456", "Alice");
+
+        // Act
+        Book book = manager.findBook("123-456");
+
+        // Assert
+        assertTrue(book.isBorrowed);
     }
 
     @Test
-    @Disabled("À écrire")
     @DisplayName("l'emprunt apparaît dans la liste des emprunts de l'utilisateur")
     void theLoanAppearsInTheUserLoans() {
-        // À vous de jouer !
-        fail("Test à écrire");
+        // Arrange
+        manager.createLoan("123-456", "Alice");
+
+        // Act
+        List<Loan> loans = manager.listLoansFor("Alice");
+
+        // Assert
+        assertEquals(1, loans.size());
+        assertEquals("123-456", loans.get(0).book.isbn);
     }
 
     @Test
-    @Disabled("À écrire")
     @DisplayName("la date de retour est dans 14 jours")
     void theBookIsDueInFourteenDays() {
-        // À vous de jouer !
-        fail("Test à écrire");
+        // Arrange
+
+        // Act
+        Loan loan = manager.createLoan("123-456", "Alice");
+
+        // Assert
+        assertEquals(LocalDate.now().plusDays(14), loan.dueDate);
     }
 
     @Test
-    @Disabled("À écrire")
     @DisplayName("refuse d'emprunter un livre inconnu")
     void refusesAnUnknownBook() {
         // À vous de jouer !
@@ -70,7 +88,6 @@ class LoanTest {
     }
 
     @Test
-    @Disabled("À écrire")
     @DisplayName("refuse un emprunt pour un utilisateur inconnu")
     void refusesAnUnknownUser() {
         // À vous de jouer !
@@ -78,7 +95,6 @@ class LoanTest {
     }
 
     @Test
-    @Disabled("À écrire")
     @DisplayName("refuse d'emprunter un livre déjà emprunté")
     void refusesABookAlreadyBorrowed() {
         // À vous de jouer !
@@ -86,7 +102,6 @@ class LoanTest {
     }
 
     @Test
-    @Disabled("À écrire")
     @DisplayName("refuse de prêter un livre numérique")
     void refusesToLendAnEBook() {
         // À vous de jouer !
