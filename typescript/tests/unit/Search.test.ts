@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { DatabaseHelper } from '../../src/DatabaseHelper.js';
 import { LibraryManager } from '../../src/LibraryManager.js';
+import { TestData } from '../TestData.js';
 
 // Étape 2 · Rechercher un livre ou un utilisateur.
 describe('LibraryManager · recherche', () => {
@@ -23,11 +24,46 @@ describe('LibraryManager · recherche', () => {
     expect(book?.title).toBe('Clean Code');
   });
 
-  it.todo('ne trouve aucun livre pour un ISBN inconnu');
+  it('ne trouve aucun livre pour un ISBN inconnu', () => {
+    // Arrange : aucun livre n'a l'ISBN 000-000
 
-  it.todo('trouve un utilisateur grâce à son nom');
+    // Act
+    const book = manager.findBook('000-000');
 
-  it.todo('ne trouve aucun utilisateur pour un nom inconnu');
+    // Assert
+    expect(book).toBeNull();
+  });
 
-  it.todo('trouve un livre ajouté par le test');
+  it('trouve un utilisateur grâce à son nom', () => {
+    // Arrange : au démarrage, Alice (STUDENT) est inscrite
+
+    // Act
+    const user = manager.findUser('Alice');
+
+    // Assert
+    expect(user).not.toBeNull();
+    expect(user?.name).toBe('Alice');
+    expect(user?.type).toBe('STUDENT');
+  });
+
+  it('ne trouve aucun utilisateur pour un nom inconnu', () => {
+    // Arrange : personne ne s'appelle Inconnu
+
+    // Act
+    const user = manager.findUser('Inconnu');
+
+    // Assert
+    expect(user).toBeNull();
+  });
+
+  it('trouve un livre ajouté par le test', () => {
+    // Arrange
+    const added = TestData.addBook('111');
+
+    // Act
+    const book = manager.findBook('111');
+
+    // Assert
+    expect(book).toBe(added);
+  });
 });
